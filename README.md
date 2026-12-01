@@ -114,8 +114,6 @@ Las fotografías utilizadas provienen de Pexels y se cargan desde internet.
 
 A continuación se presentarán algunas de las principales interfaces del sistema.
 
-> **Nota:** Agregar aquí capturas reales de SpaCita.
-
 ### Página principal
 
 <img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/765351d0-e6a7-400e-baf6-405652e636d9" />
