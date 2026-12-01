@@ -1,5 +1,4 @@
 
-# Etapa 1: construir SpaCita con Maven y Java 21
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
@@ -8,7 +7,6 @@ COPY src ./src
 
 RUN mvn -B -DskipTests package
 
-# Etapa 2: ejecutar la aplicación
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
