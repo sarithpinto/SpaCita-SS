@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Ficha de atención | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Ficha de atención · cita #<span th:text="${cita.id}"></span>
+            <span class="badge fs-6 align-middle" th:classappend="${cita.estado.color}" th:text="${cita.estado.etiqueta}"></span></h1>
+        <a class="btn btn-outline-secondary" th:href="@{/atencion(fecha=${cita.fecha})}"><i class="bi bi-arrow-left"></i> Agenda</a>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card p-3 mb-3">
+                <div class="d-flex flex-wrap gap-4">
+                    <div><small class="text-muted d-block">Cliente</small><strong th:text="${cita.cliente.nombres}"></strong></div>
+                    <div><small class="text-muted d-block">Servicio</small><strong th:text="${cita.servicio.nombre}"></strong></div>
+                    <div><small class="text-muted d-block">Hora</small><strong th:text="${#temporals.format(cita.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(cita.horaFin, 'HH:mm')}"></strong></div>
+                    <div><small class="text-muted d-block">Cabina</small><strong th:text="${cita.cabina.nombre}"></strong></div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning" th:if="${!anteriores.isEmpty()}">
+                <strong><i class="bi bi-exclamation-triangle"></i> Antecedentes de visitas anteriores</strong>
+                <ul class="mb-0 small">
+                    <li th:each="v : ${anteriores}">
+                        <span th:text="${#temporals.format(v.fechaHora, 'dd/MM/yyyy')}"></span>:
+                        <span th:if="${v.alergias != null}" th:text="'alergia a ' + ${v.alergias} + '. '"></span>
+                        <span th:if="${v.contraindicaciones != null}" th:text="${v.contraindicaciones} + '. '"></span>
+                        <span th:if="${!v.apto}" th:text="'No fue apto: ' + ${v.observaciones}"></span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Valoración ya registrada -->
+            <div class="card p-3 mb-3" th:if="${valoracion != null}">
+                <h2 class="h6">Valoración</h2>
+                <div class="small">
+                    <strong th:text="${valoracion.apto} ? 'Apto' : 'No apto'" th:classappend="${valoracion.apto} ? 'text-success' : 'text-danger'"></strong>
+                    · piel <span th:text="${valoracion.tipoPiel.etiqueta}"></span> · presión <span th:text="${valoracion.presionArterial ?: '—'}"></span>
+                    <div th:if="${valoracion.alergias != null}">Alergias: <span th:text="${valoracion.alergias}"></span></div>
+                    <div th:if="${valoracion.contraindicaciones != null}">Contraindicaciones: <span th:text="${valoracion.contraindicaciones}"></span></div>
+                    <div th:if="${valoracion.observaciones != null}">Observaciones: <span th:text="${valoracion.observaciones}"></span></div>
+                </div>
+            </div>
+
+            <!-- Formulario de valoración: solo la terapeuta asignada y con el cliente en el spa -->
+            <div class="card p-3 mb-3" th:if="${esAsignada and valoracion == null and cita.estado.name() == 'EN_SPA'}">
+                <h2 class="h6">Valoración antes del servicio</h2>
+                <form th:action="@{/atencion/{id}/valoracion(id=${cita.id})}" th:object="${form}" method="post" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tipo de piel</label>
+                            <select class="form-select" th:field="*{tipoPiel}" th:errorclass="is-invalid">
+                                <option value="">Selecciona...</option>
+                                <option th:each="p : ${tiposPiel}" th:value="${p}" th:text="${p.etiqueta}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{tipoPiel}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Presión arterial</label>
+                            <input class="form-control" th:field="*{presionArterial}" placeholder="120/80" maxlength="20">
+                        </div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Alergias</label>
+                        <input class="form-control" th:field="*{alergias}" placeholder="Ej.: látex, frutos secos" maxlength="255"></div>
+                    <div class="mb-3"><label class="form-label">Contraindicaciones</label>
+                        <input class="form-control" th:field="*{contraindicaciones}" placeholder="Ej.: embarazo, lesiones, hipertensión" maxlength="255"></div>
+                    <div class="mb-3"><label class="form-label">Observaciones <small class="text-muted">(obligatorias si no es apto o hay contraindicaciones)</small></label>
+                        <textarea class="form-control" th:field="*{observaciones}" rows="2" maxlength="500"></textarea></div>
+                    <div class="mb-3">
+                        <label class="form-label d-block">¿Es apto para el servicio?</label>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" th:field="*{apto}" value="true" id="aptoSi"><label class="form-check-label" for="aptoSi">Sí, apto</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" th:field="*{apto}" value="false" id="aptoNo"><label class="form-check-label" for="aptoNo">No apto</label></div>
+                        <div class="text-danger small" th:errors="*{apto}"></div>
+                    </div>
+                    <button class="btn btn-spa"><i class="bi bi-check2-circle"></i> Guardar valoración</button>
+                </form>
+            </div>
+
+            <!-- Cierre del servicio -->
+            <div class="card p-3 mb-3" th:if="${esAsignada and cita.estado.name() == 'EN_ATENCION'}">
+                <h2 class="h6">Terminar servicio</h2>
+                <form th:action="@{/atencion/{id}/finalizar(id=${cita.id})}" method="post">
+                    <div class="mb-3"><label class="form-label">Productos usados</label>
+                        <input class="form-control" name="productosUsados" maxlength="500"></div>
+                    <div class="mb-3"><label class="form-label">Recomendaciones para el cliente</label>
+                        <textarea class="form-control" name="recomendaciones" rows="2" maxlength="500"></textarea></div>
+                    <button class="btn btn-spa"><i class="bi bi-flag"></i> Terminar y enviar a caja</button>
+                </form>
+            </div>
+
+            <div class="card p-3 mb-3" th:if="${cita.recomendaciones != null}">
+                <h2 class="h6">Nota de la sesión</h2>
+                <div class="small" th:if="${cita.productosUsados != null}">Productos: <span th:text="${cita.productosUsados}"></span></div>
+                <div class="small">Recomendaciones: <span th:text="${cita.recomendaciones}"></span></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h2 class="h6">Historial de la cita</h2>
+                <ol class="linea-tiempo">
+                    <li th:each="h : ${historial}">
+                        <div class="small text-muted" th:text="${#temporals.format(h.fechaHora, 'dd/MM HH:mm')} + ' · ' + ${h.usuario}"></div>
+                        <div><strong th:text="${h.estadoNuevo.etiqueta}"></strong> <span class="small" th:text="${h.detalle}"></span></div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Asistencia | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${form.id == null} ? 'Registrar asistencia' : 'Corregir asistencia'">Asistencia</h1>
+    <div class="card p-4" style="max-width: 640px">
+        <form th:action="@{/asistencias/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label class="form-label">Empleado</label>
+                    <select class="form-select" th:field="*{usuarioId}" th:errorclass="is-invalid">
+                        <option value="">Selecciona...</option>
+                        <option th:each="u : ${personal}" th:value="${u.id}" th:text="${u.nombre} + ' (' + ${u.rol.etiqueta} + ')'"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{usuarioId}"></div>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input class="form-control" type="date" th:field="*{fecha}" th:max="${hoy}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" th:field="*{estado}" th:errorclass="is-invalid">
+                        <option value="">Selecciona...</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{estado}"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Hora entrada</label>
+                    <input class="form-control" type="time" th:field="*{horaEntrada}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Hora salida</label>
+                    <input class="form-control" type="time" th:field="*{horaSalida}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Observación <small class="text-muted">(obligatoria para AUSENTE o PERMISO)</small></label>
+                <input class="form-control" th:field="*{observacion}" maxlength="255">
+            </div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/asistencias}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

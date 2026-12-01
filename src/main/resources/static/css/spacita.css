@@ -1,0 +1,81 @@
+:root {
+  --spa-verde: #4f7c6b;
+  --spa-verde-oscuro: #35594b;
+  --spa-crema: #f6f3ee;
+  --spa-arena: #e8e0d4;
+}
+body { background: var(--spa-crema); font-family: "Segoe UI", Arial, sans-serif; }
+.navbar-spa { background: var(--spa-verde-oscuro); }
+.navbar-spa .navbar-brand { font-weight: 600; letter-spacing: .5px; }
+.sidebar { width: 240px; min-height: calc(100vh - 56px); background: #fff; border-right: 1px solid var(--spa-arena); }
+.sidebar .nav-link { color: #3d3d3d; border-radius: .5rem; margin: 2px 8px; }
+.sidebar .nav-link:hover { background: var(--spa-crema); }
+.sidebar .nav-link.active { background: var(--spa-verde); color: #fff; }
+.sidebar .nav-link i { width: 22px; display: inline-block; }
+.btn-spa { background: var(--spa-verde); border-color: var(--spa-verde); color: #fff; }
+.btn-spa:hover { background: var(--spa-verde-oscuro); border-color: var(--spa-verde-oscuro); color: #fff; }
+.card { border: 1px solid var(--spa-arena); border-radius: .75rem; }
+.card-kpi .valor { font-size: 2rem; font-weight: 600; color: var(--spa-verde-oscuro); }
+.tabla thead th { background: var(--spa-arena); font-weight: 600; font-size: .9rem; }
+.badge-rol { background: var(--spa-arena); color: var(--spa-verde-oscuro); }
+.login-fondo { min-height: 100vh; background: linear-gradient(135deg, #dfe9e3 0%, var(--spa-crema) 60%); }
+.login-card { max-width: 430px; }
+.hora-chip { display: inline-block; padding: .15rem .5rem; margin: 2px; border-radius: 1rem;
+             background: #e6f0eb; color: var(--spa-verde-oscuro); font-size: .85rem; }
+/* Sprint 3 */
+.linea-tiempo { list-style: none; padding-left: 1rem; border-left: 2px solid var(--spa-arena); margin: 0; }
+.linea-tiempo li { position: relative; padding: 0 0 .9rem .75rem; }
+.linea-tiempo li::before { content: ""; position: absolute; left: -1.42rem; top: .3rem; width: .7rem; height: .7rem;
+                           border-radius: 50%; background: var(--spa-verde); }
+.barra-fila { margin-bottom: .6rem; }
+.barra { height: .55rem; background: var(--spa-crema); border-radius: 1rem; overflow: hidden; }
+.barra > div { height: 100%; background: var(--spa-verde); border-radius: 1rem; }
+a.hora-chip { text-decoration: none; }
+a.hora-chip:hover { background: var(--spa-verde); color: #fff; }
+
+/* ===================== Diseño con fotos (versión final) ===================== */
+/* Inicio de sesión, registro y recuperación: fotos que se alternan a la izquierda */
+body.acceso { min-height: 100vh; display: flex; background: var(--spa-crema); }
+.acceso-fotos { position: relative; flex: 1.15; min-height: 100vh; overflow: hidden; background: var(--spa-verde-oscuro); }
+.acceso-foto { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0;
+               animation: fundido 18s infinite; }
+@keyframes fundido {
+  0% { opacity: 0; transform: scale(1.08); }
+  6% { opacity: 1; }
+  33% { opacity: 1; }
+  40% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; }
+}
+.acceso-fotos::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(23, 44, 36, .15) 0%, rgba(23, 44, 36, .78) 100%); }
+.acceso-texto { position: absolute; left: 3.5rem; right: 3.5rem; bottom: 3.5rem; z-index: 2; color: #fff; }
+.marca-acceso { font-family: "Cormorant Garamond", Georgia, serif; font-size: 2rem; font-weight: 700; }
+.frase-acceso { font-family: "Cormorant Garamond", Georgia, serif; font-size: 3rem; line-height: 1.05; margin: .6rem 0 .4rem; }
+.acceso-panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem; }
+.acceso-panel .login-card { max-width: 440px; animation: entrar .7s ease both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
+@media (max-width: 991px) { .acceso-fotos { display: none; } }
+
+/* Saludo con foto en el inicio */
+.banner-inicio { position: relative; border-radius: 1.25rem; overflow: hidden; min-height: 190px; color: #fff;
+                 background-color: var(--spa-verde-oscuro); background-size: cover; background-position: center 40%;
+                 display: flex; align-items: flex-end; padding: 1.8rem 2rem; margin-bottom: 1.5rem; }
+.banner-inicio::before { content: ""; position: absolute; inset: 0;
+                         background: linear-gradient(90deg, rgba(23, 44, 36, .88) 0%, rgba(23, 44, 36, .35) 100%); }
+.banner-inicio > * { position: relative; }
+.banner-inicio h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 2.6rem; margin: 0; }
+.banner-inicio .reloj { font-size: .95rem; opacity: .85; }
+
+/* Tarjetas con movimiento suave */
+.card-kpi, a.card { transition: transform .2s ease, box-shadow .2s ease; }
+.card-kpi:hover, a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(53, 89, 75, .12); }
+main > * { animation: entrar .45s ease both; }
+
+/* Foto de servicio en tarjetas internas (mis citas, disponibilidad) */
+.foto-tarjeta { height: 130px; border-radius: .75rem .75rem 0 0; background-color: var(--spa-verde);
+                background-size: cover; background-position: center; margin: -1rem -1rem 1rem; }
+.foto-servicio-mini { width: 64px; height: 64px; border-radius: .75rem; flex: none;
+                      background-color: var(--spa-verde); background-size: cover; background-position: center; }
+
+/* Menú lateral con detalle decorativo */
+.sidebar { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='220' viewBox='0 0 240 220'%3E%3Cg fill='none' stroke='%234f7c6b' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M120 200 C 60 150 60 80 120 30 C 180 80 180 150 120 200Z'/%3E%3Cpath d='M120 200 C 40 170 20 110 50 70 C 100 90 120 140 120 200Z'/%3E%3Cpath d='M120 200 C 200 170 220 110 190 70 C 140 90 120 140 120 200Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center bottom; }

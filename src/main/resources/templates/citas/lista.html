@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Agenda de citas | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Agenda de citas</h1>
+        <a class="btn btn-spa" th:if="${@permisos.puedeEditar('CITAS')}" th:href="@{/citas/nuevo}">
+            <i class="bi bi-plus-lg"></i> Agendar cita</a>
+    </div>
+    <form class="card p-3 mb-3" th:action="@{/citas}" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label small">Desde</label><input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+            <div class="col-md-2"><label class="form-label small">Hasta</label><input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-3"><label class="form-label small">Terapeuta</label>
+                <select class="form-select" name="terapeutaId"><option value="">Todas</option>
+                    <option th:each="t : ${terapeutas}" th:value="${t.id}" th:selected="${t.id == terapeutaId}" th:text="${t.nombre}"></option>
+                </select></div>
+            <div class="col-md-3"><label class="form-label small">Estado</label>
+                <select class="form-select" name="estado"><option value="">Todos</option>
+                    <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == estado}" th:text="${e.etiqueta}"></option>
+                </select></div>
+            <div class="col-md-2"><button class="btn btn-outline-secondary w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+        </div>
+    </form>
+    <div class="d-flex flex-wrap gap-2 mb-3 small">
+        <span class="badge" th:each="c : ${conteo}" th:classappend="${c.estado().color}" th:text="${c.estado().etiqueta} + ': ' + ${c.cantidad()}"></span>
+    </div>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>#</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Terapeuta</th><th>Cabina</th><th class="text-end">Valor</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${citas}">
+                <td class="text-muted" th:text="${c.id}"></td>
+                <td th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}"></td>
+                <td th:text="${#temporals.format(c.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(c.horaFin, 'HH:mm')}"></td>
+                <td th:text="${c.cliente.nombres}"></td>
+                <td th:text="${c.servicio.nombre}"></td>
+                <td th:text="${c.terapeuta.nombre}"></td>
+                <td th:text="${c.cabina.nombre}"></td>
+                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(c.valor, 1, 'POINT', 0, 'COMMA')}"></td>
+                <td><span class="badge" th:classappend="${c.estado.color}" th:text="${c.estado.etiqueta}"></span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/citas/{id}(id=${c.id})}" title="Ver detalle y trazabilidad"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            <tr th:if="${citas.isEmpty()}"><td colspan="10" class="text-center text-muted">No hay citas en ese rango</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

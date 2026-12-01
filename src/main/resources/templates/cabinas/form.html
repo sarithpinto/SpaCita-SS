@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Cabina | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${cabina.id == null} ? 'Nueva cabina' : 'Editar cabina'">Cabina</h1>
+    <div class="card p-4" style="max-width: 560px">
+        <form th:action="@{/cabinas/guardar}" th:object="${cabina}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Tipo</label>
+                    <input class="form-control" th:field="*{tipo}" list="tipos" th:errorclass="is-invalid">
+                    <datalist id="tipos"><option>Individual</option><option>Pareja</option><option>Facial</option><option>Sauna y jacuzzi</option></datalist>
+                    <div class="invalid-feedback" th:errors="*{tipo}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Capacidad</label>
+                    <input class="form-control" type="number" min="1" th:field="*{capacidad}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{capacidad}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" th:field="*{estado}">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/cabinas}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

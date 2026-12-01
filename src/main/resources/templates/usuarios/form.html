@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Usuario | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${form.id == null} ? 'Nuevo usuario' : 'Editar usuario'">Usuario</h1>
+    <div class="card p-4" style="max-width: 640px">
+        <form th:action="@{/usuarios/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label class="form-label">Nombre completo</label>
+                <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Correo</label>
+                <input class="form-control" type="email" th:field="*{correo}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{correo}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Rol</label>
+                <select class="form-select" th:field="*{rolId}" th:errorclass="is-invalid">
+                    <option value="">Selecciona...</option>
+                    <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.etiqueta}"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{rolId}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Contraseña <small class="text-muted" th:if="*{id != null}">(déjala vacía para no cambiarla)</small></label>
+                <input class="form-control" type="password" th:field="*{password}" minlength="8">
+            </div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/usuarios}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

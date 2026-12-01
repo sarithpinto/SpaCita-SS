@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Inicio | SpaCita</title></head>
+<body>
+<section>
+    <div class="banner-inicio" th:style="'background-image:url(' + ${@fotos.banner()} + ')'">
+        <div>
+            <div class="reloj" th:text="${#temporals.format(hoy, 'EEEE d ''de'' MMMM ''de'' yyyy')}">fecha</div>
+            <h1>Hola, <span th:text="${usuarioActual.nombre}">Usuario</span></h1>
+            <div>Ingresaste como <strong th:text="${usuarioActual.rol.etiqueta}">Rol</strong>:
+                <span th:text="${usuarioActual.rol.descripcion}">descripción</span></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3" th:if="${nUsuarios != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Usuarios</div><div class="valor" th:text="${nUsuarios}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nServicios != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Servicios activos</div><div class="valor" th:text="${nServicios}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nTerapeutas != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Terapeutas activas</div><div class="valor" th:text="${nTerapeutas}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nCabinasMant != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Cabinas en mantenimiento</div><div class="valor" th:text="${nCabinasMant}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nClientes != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Clientes</div><div class="valor" th:text="${nClientes}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nAsistHoy != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Asistencias registradas hoy</div><div class="valor" th:text="${nAsistHoy}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nCitasHoy != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Citas agendadas hoy</div><div class="valor" th:text="${nCitasHoy}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nMisCitas != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Mis próximas citas</div><div class="valor" th:text="${nMisCitas}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nAgendaHoy != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Clientes en mi agenda hoy</div><div class="valor" th:text="${nAgendaHoy}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nPorCobrar != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Citas atendidas por cobrar</div><div class="valor" th:text="${nPorCobrar}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nDevPendientes != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Devoluciones por autorizar</div><div class="valor" th:text="${nDevPendientes}">0</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3" th:if="${nBitacora != null}">
+            <div class="card card-kpi p-3"><div class="text-muted small">Movimientos en bitácora</div><div class="valor" th:text="${nBitacora}">0</div></div>
+        </div>
+    </div>
+
+    <h2 class="h6 text-muted">Tus opciones</h2>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="m : ${menu}">
+            <a class="card p-3 text-decoration-none text-dark h-100" th:href="@{${m.url}}">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi fs-3" th:classappend="${m.icono}" style="color: var(--spa-verde)"></i>
+                    <div>
+                        <div class="fw-semibold" th:text="${m.etiqueta}">Opción</div>
+                        <small class="text-muted" th:text="${m.puedeEditar(rol)} ? 'Consultar y registrar' : 'Solo consulta'">permiso</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

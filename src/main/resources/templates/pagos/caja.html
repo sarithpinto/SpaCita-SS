@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Caja | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3">Caja y pagos</h1>
+    <h2 class="h6 text-muted">Citas atendidas por cobrar</h2>
+    <div class="card mb-4">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Terapeuta</th><th class="text-end">Valor</th>
+                <th th:if="${@permisos.puedeEditar('PAGOS')}">Cobrar</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${pendientes}">
+                <td><a th:href="@{/citas/{id}(id=${c.id})}" th:text="${c.id}"></a></td>
+                <td th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(c.horaInicio, 'HH:mm')}"></td>
+                <td th:text="${c.cliente.nombres}"></td>
+                <td th:text="${c.servicio.nombre}"></td>
+                <td th:text="${c.terapeuta.nombre}"></td>
+                <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(c.valor, 1, 'POINT', 0, 'COMMA')}"></td>
+                <td th:if="${@permisos.puedeEditar('PAGOS')}">
+                    <form class="d-flex gap-1" th:action="@{/pagos/{id}/cobrar(id=${c.id})}" method="post">
+                        <select class="form-select form-select-sm" name="metodo" style="width: 140px">
+                            <option th:each="m : ${metodos}" th:value="${m}" th:text="${m.etiqueta}"></option>
+                        </select>
+                        <input class="form-control form-control-sm" name="referencia" placeholder="N.º aprobación" style="width: 140px">
+                        <button class="btn btn-sm btn-spa"><i class="bi bi-cash"></i> Cobrar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${pendientes.isEmpty()}"><td colspan="7" class="text-center text-muted">No hay citas por cobrar</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form class="card p-3 mb-3" th:action="@{/pagos}" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label small">Pagos desde</label><input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+            <div class="col-md-3"><label class="form-label small">Hasta</label><input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-2"><button class="btn btn-outline-secondary w-100"><i class="bi bi-funnel"></i> Ver</button></div>
+        </div>
+    </form>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-lg-3"><div class="card card-kpi p-3"><div class="text-muted small">Total recaudado</div><div class="valor" th:text="'$' + ${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}"></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card card-kpi p-3"><div class="text-muted small">Efectivo</div><div class="valor" th:text="'$' + ${#numbers.formatDecimal(totalEFECTIVO, 1, 'POINT', 0, 'COMMA')}"></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card card-kpi p-3"><div class="text-muted small">Tarjeta</div><div class="valor" th:text="'$' + ${#numbers.formatDecimal(totalTARJETA, 1, 'POINT', 0, 'COMMA')}"></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card card-kpi p-3"><div class="text-muted small">Transferencia</div><div class="valor" th:text="'$' + ${#numbers.formatDecimal(totalTRANSFERENCIA, 1, 'POINT', 0, 'COMMA')}"></div></div></div>
+    </div>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>Fecha y hora</th><th>Cita</th><th>Cliente</th><th>Método</th><th>Referencia</th><th>Cajero</th><th class="text-end">Valor</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pagos}">
+                <td th:text="${#temporals.format(p.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                <td><a th:href="@{/citas/{id}(id=${p.cita.id})}" th:text="'#' + ${p.cita.id}"></a></td>
+                <td th:text="${p.cita.cliente.nombres}"></td>
+                <td th:text="${p.metodo.etiqueta}"></td>
+                <td th:text="${p.referencia ?: '—'}"></td>
+                <td th:text="${p.cajero.nombre}"></td>
+                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(p.valor, 1, 'POINT', 0, 'COMMA')}"></td>
+            </tr>
+            <tr th:if="${pagos.isEmpty()}"><td colspan="7" class="text-center text-muted">Sin pagos en ese rango</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

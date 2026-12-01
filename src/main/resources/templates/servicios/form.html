@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Servicio | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${form.id == null} ? 'Nuevo servicio' : 'Editar servicio'">Servicio</h1>
+    <div class="card p-4" style="max-width: 720px">
+        <form th:action="@{/servicios/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Duración (min)</label>
+                    <input class="form-control" type="number" step="15" th:field="*{duracionMin}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{duracionMin}"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <input class="form-control" th:field="*{descripcion}">
+            </div>
+            <h2 class="h6 mt-2">Tarifa por franja (COP)</h2>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Entre semana</label>
+                    <input class="form-control" type="number" th:field="*{tarifaEntreSemana}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{tarifaEntreSemana}"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Fin de semana</label>
+                    <input class="form-control" type="number" th:field="*{tarifaFinDeSemana}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{tarifaFinDeSemana}"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Festivo</label>
+                    <input class="form-control" type="number" th:field="*{tarifaFestivo}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{tarifaFestivo}"></div>
+                </div>
+            </div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/servicios}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

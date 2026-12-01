@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/publico :: publico(~{::title}, ~{::section})}">
+<head><title>Recuperar contraseña | SpaCita</title></head>
+<body>
+<section>
+    <h2 class="h5 mb-3">Recuperar contraseña</h2>
+    <div th:if="${enviado}">
+        <div class="alert alert-info small">
+            Si el correo está registrado, se envió un enlace para restablecer la contraseña (válido 30 minutos).
+        </div>
+        <div class="alert alert-warning small" th:if="${enlace}">
+            <strong>Correo simulado</strong> (el envío real está fuera del alcance del prototipo):<br>
+            <a th:href="${enlace}" th:text="${enlace}"></a>
+        </div>
+    </div>
+    <form th:action="@{/recuperar}" method="post" th:unless="${enviado}">
+        <div class="mb-3">
+            <label class="form-label">Correo registrado</label>
+            <input class="form-control" type="email" name="correo" required>
+        </div>
+        <button class="btn btn-spa w-100">Enviar enlace</button>
+    </form>
+    <div class="text-center mt-3 small"><a th:href="@{/login}">Volver al inicio de sesión</a></div>
+</section>
+</body>
+</html>

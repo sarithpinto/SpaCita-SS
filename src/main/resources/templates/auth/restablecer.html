@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/publico :: publico(~{::title}, ~{::section})}">
+<head><title>Nueva contraseña | SpaCita</title></head>
+<body>
+<section>
+    <h2 class="h5 mb-3">Nueva contraseña</h2>
+    <div class="alert alert-danger" th:unless="${valido}">El enlace venció o ya fue usado. Solicita uno nuevo.</div>
+    <form th:action="@{/restablecer}" method="post" th:if="${valido}">
+        <input type="hidden" name="token" th:value="${token}">
+        <div class="mb-2">
+            <label class="form-label">Nueva contraseña</label>
+            <input class="form-control" type="password" name="password" minlength="8" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Confirmar contraseña</label>
+            <input class="form-control" type="password" name="confirmar" minlength="8" required>
+        </div>
+        <button class="btn btn-spa w-100">Guardar</button>
+    </form>
+    <div class="text-center mt-3 small"><a th:href="@{/recuperar}">Solicitar otro enlace</a></div>
+</section>
+</body>
+</html>

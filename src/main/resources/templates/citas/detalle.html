@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Cita | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Cita #<span th:text="${cita.id}"></span>
+            <span class="badge fs-6 align-middle" th:classappend="${cita.estado.color}" th:text="${cita.estado.etiqueta}"></span></h1>
+        <a class="btn btn-outline-secondary" th:href="@{/citas(desde=${cita.fecha})}"><i class="bi bi-arrow-left"></i> Agenda</a>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card p-3 mb-3">
+                <div class="row g-3">
+                    <div class="col-sm-6"><small class="text-muted d-block">Cliente</small><strong th:text="${cita.cliente.nombres}"></strong>
+                        <small class="d-block" th:text="${cita.cliente.documento} + ' · ' + ${cita.cliente.telefono}"></small></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Servicio</small><strong th:text="${cita.servicio.nombre}"></strong>
+                        <small class="d-block" th:text="${cita.servicio.duracionMin} + ' min'"></small></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Fecha y hora</small>
+                        <strong th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy')} + ' · ' + ${#temporals.format(cita.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(cita.horaFin, 'HH:mm')}"></strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Terapeuta y cabina</small>
+                        <strong th:text="${cita.terapeuta.nombre} + ' · ' + ${cita.cabina.nombre}"></strong></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Tarifa</small>
+                        <strong th:text="'$' + ${#numbers.formatDecimal(cita.valor, 1, 'POINT', 0, 'COMMA')}"></strong>
+                        <small th:text="'(' + ${cita.franja.etiqueta} + ')'"></small></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Agendada por</small>
+                        <span th:text="${cita.creadaPor.nombre}"></span></div>
+                    <div class="col-12" th:if="${cita.motivoCancelacion != null}"><small class="text-muted d-block">Motivo de cancelación</small>
+                        <span th:text="${cita.motivoCancelacion}"></span></div>
+                </div>
+            </div>
+
+            <div class="card p-3 mb-3" th:if="${@permisos.puedeEditar('CITAS') and (cita.estado.name() == 'PROGRAMADA' or cita.estado.name() == 'EN_SPA')}">
+                <h2 class="h6">Acciones de recepción</h2>
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    <form th:if="${cita.estado.name() == 'PROGRAMADA' and cita.fecha == hoy}" th:action="@{/citas/{id}/llegada(id=${cita.id})}" method="post">
+                        <button class="btn btn-spa"><i class="bi bi-door-open"></i> Registrar llegada</button>
+                    </form>
+                    <form class="d-flex gap-2" th:action="@{/citas/{id}/cancelar(id=${cita.id})}" method="post">
+                        <input class="form-control" name="motivo" placeholder="Motivo de la cancelación" maxlength="255" style="min-width: 260px">
+                        <button class="btn btn-outline-danger text-nowrap"><i class="bi bi-x-circle"></i> Cancelar cita</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card p-3 mb-3">
+                <h2 class="h6"><i class="bi bi-clipboard2-pulse"></i> Valoración y sesión</h2>
+                <p class="text-muted small mb-0" th:if="${valoracion == null}">Aún no tiene valoración.</p>
+                <div th:if="${valoracion != null}" class="small">
+                    <div><strong th:text="${valoracion.apto} ? 'Apto' : 'No apto'" th:classappend="${valoracion.apto} ? 'text-success' : 'text-danger'"></strong>
+                        · piel <span th:text="${valoracion.tipoPiel.etiqueta}"></span>
+                        · presión <span th:text="${valoracion.presionArterial ?: '—'}"></span></div>
+                    <div th:if="${valoracion.alergias != null}"><i class="bi bi-exclamation-triangle text-warning"></i> Alergias: <span th:text="${valoracion.alergias}"></span></div>
+                    <div th:if="${valoracion.contraindicaciones != null}">Contraindicaciones: <span th:text="${valoracion.contraindicaciones}"></span></div>
+                    <div th:if="${valoracion.observaciones != null}">Observaciones: <span th:text="${valoracion.observaciones}"></span></div>
+                    <div class="text-muted" th:text="'Registró ' + ${valoracion.registradaPor.nombre} + ' el ' + ${#temporals.format(valoracion.fechaHora, 'dd/MM/yyyy HH:mm')}"></div>
+                    <hr th:if="${cita.recomendaciones != null}">
+                    <div th:if="${cita.productosUsados != null}">Productos usados: <span th:text="${cita.productosUsados}"></span></div>
+                    <div th:if="${cita.recomendaciones != null}">Recomendaciones: <span th:text="${cita.recomendaciones}"></span></div>
+                </div>
+            </div>
+
+            <div class="card p-3 mb-3">
+                <h2 class="h6"><i class="bi bi-cash-coin"></i> Pago y devoluciones</h2>
+                <p class="text-muted small mb-0" th:if="${pago == null}">Sin pago registrado.</p>
+                <div class="small" th:if="${pago != null}">
+                    <strong th:text="'$' + ${#numbers.formatDecimal(pago.valor, 1, 'POINT', 0, 'COMMA')}"></strong>
+                    en <span th:text="${pago.metodo.etiqueta}"></span>
+                    <span th:if="${pago.referencia != null}" th:text="'(ref. ' + ${pago.referencia} + ')'"></span>
+                    · cobró <span th:text="${pago.cajero.nombre}"></span>
+                    el <span th:text="${#temporals.format(pago.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <div class="small mt-2" th:each="d : ${devoluciones}">
+                    <span class="badge" th:classappend="${d.estado.color}" th:text="${d.estado.etiqueta}"></span>
+                    Devolución #<span th:text="${d.id}"></span> por <strong th:text="'$' + ${#numbers.formatDecimal(d.valor, 1, 'POINT', 0, 'COMMA')}"></strong>:
+                    <span th:text="${d.motivo}"></span>
+                    <span class="text-muted" th:if="${d.autorizadaPor != null}" th:text="' · decidió ' + ${d.autorizadaPor.nombre}"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h2 class="h6"><i class="bi bi-diagram-3"></i> Trazabilidad (historial inalterable)</h2>
+                <ol class="linea-tiempo">
+                    <li th:each="h : ${historial}">
+                        <div class="small text-muted" th:text="${#temporals.format(h.fechaHora, 'dd/MM/yyyy HH:mm')}"></div>
+                        <div><span th:if="${h.estadoAnterior != null}" th:text="${h.estadoAnterior.etiqueta} + ' → '"></span>
+                            <strong th:text="${h.estadoNuevo.etiqueta}"></strong></div>
+                        <div class="small" th:text="${h.detalle}"></div>
+                        <div class="small text-muted" th:text="${h.usuario}"></div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

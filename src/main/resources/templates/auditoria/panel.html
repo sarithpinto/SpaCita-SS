@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Auditoría | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3">Auditoría</h1>
+    <div class="row g-2 mb-3">
+        <form class="col-lg-8" th:action="@{/auditoria}" method="get">
+            <div class="card p-3"><div class="row g-2 align-items-end">
+                <div class="col-md-4"><label class="form-label small">Desde</label><input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+                <div class="col-md-4"><label class="form-label small">Hasta</label><input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+                <div class="col-md-4"><button class="btn btn-outline-secondary w-100"><i class="bi bi-play-circle"></i> Correr controles</button></div>
+            </div></div>
+        </form>
+        <form class="col-lg-4" th:action="@{/auditoria}" method="get">
+            <div class="card p-3"><label class="form-label small">Trazabilidad de una cita</label>
+                <div class="d-flex gap-2"><input class="form-control" type="number" min="1" name="citaId" placeholder="N.º de cita">
+                    <button class="btn btn-spa"><i class="bi bi-search"></i></button></div></div>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-4"><div class="card card-kpi p-3"><div class="text-muted small">Hallazgos</div><div class="valor" th:text="${hallazgos}"></div></div></div>
+        <div class="col-sm-4"><div class="card card-kpi p-3"><div class="text-muted small">Accesos denegados (403)</div><div class="valor" th:text="${nDenegados}"></div></div></div>
+        <div class="col-sm-4"><div class="card card-kpi p-3"><div class="text-muted small">Inicios de sesión fallidos</div><div class="valor" th:text="${nLoginsFallidos}"></div></div></div>
+    </div>
+
+    <div class="card mb-3">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>Control</th><th>Qué se verifica</th><th>Resultado</th><th>Casos</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${controles}">
+                <td class="text-nowrap"><strong th:text="${c.codigo()}"></strong><div class="small" th:text="${c.nombre()}"></div></td>
+                <td class="small" th:text="${c.descripcion()}"></td>
+                <td><span class="badge" th:classappend="${c.ok()} ? 'text-bg-success' : 'text-bg-danger'"
+                          th:text="${c.ok()} ? 'Cumple' : (${c.casos().size()} + ' hallazgo(s)')"></span></td>
+                <td class="small">
+                    <div th:each="k : ${c.casos()}"><a th:href="@{/citas/{id}(id=${k.citaId()})}" th:text="'Cita #' + ${k.citaId()}"></a>: <span th:text="${k.detalle()}"></span></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card p-3">
+                <h2 class="h6">Últimos movimientos de las citas</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Fecha</th><th>Cita</th><th>Cambio</th><th>Usuario</th></tr></thead>
+                    <tbody>
+                    <tr th:each="h : ${movimientos}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(h.fechaHora, 'dd/MM HH:mm')}"></td>
+                        <td><a th:href="@{/citas/{id}(id=${h.cita.id})}" th:text="'#' + ${h.cita.id}"></a></td>
+                        <td class="small"><span th:if="${h.estadoAnterior != null}" th:text="${h.estadoAnterior.etiqueta} + ' → '"></span><strong th:text="${h.estadoNuevo.etiqueta}"></strong></td>
+                        <td class="small" th:text="${h.usuario}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card p-3">
+                <h2 class="h6">Usuarios con más accesos denegados</h2>
+                <ul class="list-unstyled small mb-2">
+                    <li th:each="e : ${topDenegados}" class="d-flex justify-content-between"><span th:text="${e.key}"></span><strong th:text="${e.value}"></strong></li>
+                    <li th:if="${topDenegados.isEmpty()}" class="text-muted">Ninguno</li>
+                </ul>
+                <a class="small" th:href="@{/bitacora}">Ver bitácora completa →</a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

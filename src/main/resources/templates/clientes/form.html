@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Cliente | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${cliente.id == null} ? 'Nuevo cliente' : 'Editar cliente'">Cliente</h1>
+    <div class="card p-4" style="max-width: 640px">
+        <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label class="form-label">Nombres y apellidos</label>
+                <input class="form-control" th:field="*{nombres}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{nombres}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Documento</label>
+                    <input class="form-control" th:field="*{documento}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{documento}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Celular</label>
+                    <input class="form-control" th:field="*{telefono}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label class="form-label">Correo</label>
+                    <input class="form-control" type="email" th:field="*{correo}" th:errorclass="is-invalid" >
+                    <div class="invalid-feedback" th:errors="*{correo}"></div>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Fecha de nacimiento</label>
+                    <input class="form-control" type="date" th:field="*{fechaNacimiento}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fechaNacimiento}"></div>
+                </div>
+            </div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/clientes}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

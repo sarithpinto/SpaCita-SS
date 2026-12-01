@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Asistencias | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Asistencias del personal</h1>
+        <a class="btn btn-spa" th:if="${@permisos.puedeEditar('ASISTENCIAS')}" th:href="@{/asistencias/nuevo}">
+            <i class="bi bi-plus-lg"></i> Registrar asistencia</a>
+    </div>
+    <form class="card p-3 mb-3" th:action="@{/asistencias}" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label small">Desde</label><input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+            <div class="col-md-2"><label class="form-label small">Hasta</label><input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-4"><label class="form-label small">Empleado</label>
+                <select class="form-select" name="usuarioId"><option value="">Todos</option>
+                    <option th:each="u : ${personal}" th:value="${u.id}" th:selected="${u.id == usuarioId}" th:text="${u.nombre} + ' (' + ${u.rol.etiqueta} + ')'"></option>
+                </select></div>
+            <div class="col-md-2"><label class="form-label small">Estado</label>
+                <select class="form-select" name="estado"><option value="">Todos</option>
+                    <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == estado}" th:text="${e}"></option>
+                </select></div>
+            <div class="col-md-2"><button class="btn btn-outline-secondary w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+        </div>
+    </form>
+    <div class="d-flex gap-2 mb-3 small">
+        <span class="badge text-bg-success" th:text="'Presente: ' + ${nPRESENTE}"></span>
+        <span class="badge text-bg-warning" th:text="'Tarde: ' + ${nTARDE}"></span>
+        <span class="badge text-bg-danger" th:text="'Ausente: ' + ${nAUSENTE}"></span>
+        <span class="badge text-bg-info" th:text="'Permiso: ' + ${nPERMISO}"></span>
+    </div>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>Fecha</th><th>Empleado</th><th>Rol</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Estado</th><th>Observación</th>
+                <th th:if="${@permisos.puedeEditar('ASISTENCIAS')}"></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${asistencias}">
+                <td th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy')}"></td>
+                <td th:text="${a.usuario.nombre}"></td>
+                <td><span class="badge badge-rol" th:text="${a.usuario.rol.etiqueta}"></span></td>
+                <td th:text="${a.horaEntrada != null} ? ${#temporals.format(a.horaEntrada, 'HH:mm')} : '—'"></td>
+                <td th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida, 'HH:mm')} : '—'"></td>
+                <td th:text="${a.horasTrabajadas}"></td>
+                <td><span class="badge" th:classappend="${a.estado.name() == 'PRESENTE'} ? 'text-bg-success' : (${a.estado.name() == 'TARDE'} ? 'text-bg-warning' : (${a.estado.name() == 'AUSENTE'} ? 'text-bg-danger' : 'text-bg-info'))" th:text="${a.estado}"></span></td>
+                <td class="small" th:text="${a.observacion}"></td>
+                <td class="text-end" th:if="${@permisos.puedeEditar('ASISTENCIAS')}">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/asistencias/editar/{id}(id=${a.id})}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+            <tr th:if="${asistencias.isEmpty()}"><td colspan="9" class="text-center text-muted">Sin registros en ese rango</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

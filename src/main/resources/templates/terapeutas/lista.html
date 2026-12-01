@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Terapeutas | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Terapeutas</h1>
+        <a class="btn btn-spa" th:if="${@permisos.puedeEditar('TERAPEUTAS')}" th:href="@{/terapeutas/nuevo}">
+            <i class="bi bi-plus-lg"></i> Nueva terapeuta</a>
+    </div>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>Nombre</th><th>Documento</th><th>Celular</th><th>Horario</th><th>Servicios habilitados</th><th>Estado</th>
+                <th th:if="${@permisos.puedeEditar('TERAPEUTAS')}"></th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${terapeutas}">
+                <td><div class="fw-semibold" th:text="${t.nombre}"></div>
+                    <small class="text-muted" th:text="${t.usuario != null} ? ${t.usuario.correo} : 'Sin cuenta'"></small></td>
+                <td th:text="${t.documento}"></td>
+                <td th:text="${t.telefono}"></td>
+                <td th:text="${#temporals.format(t.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(t.horaFin, 'HH:mm')}"></td>
+                <td><span class="hora-chip" th:each="s : ${t.servicios}" th:text="${s.nombre}"></span></td>
+                <td><span class="badge" th:classappend="${t.estado.name() == 'ACTIVA'} ? 'text-bg-success' : 'text-bg-warning'" th:text="${t.estado}"></span></td>
+                <td class="text-end" th:if="${@permisos.puedeEditar('TERAPEUTAS')}">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/terapeutas/editar/{id}(id=${t.id})}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

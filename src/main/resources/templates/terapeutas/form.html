@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Terapeuta | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3" th:text="${form.id == null} ? 'Nueva terapeuta' : 'Editar terapeuta'">Terapeuta</h1>
+    <div class="card p-4" style="max-width: 760px">
+        <form th:action="@{/terapeutas/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Documento</label>
+                    <input class="form-control" th:field="*{documento}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{documento}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Celular</label>
+                    <input class="form-control" th:field="*{telefono}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Hora inicio</label>
+                    <input class="form-control" type="time" th:field="*{horaInicio}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Hora fin</label>
+                    <input class="form-control" type="time" th:field="*{horaFin}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{horaFin}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" th:field="*{estado}">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Cuenta de usuario</label>
+                    <select class="form-select" th:field="*{usuarioId}">
+                        <option value="">Sin cuenta</option>
+                        <option th:each="u : ${cuentas}" th:value="${u.id}" th:text="${u.correo}"></option>
+                    </select>
+                </div>
+            </div>
+            <label class="form-label">Servicios habilitados (especialidades)</label>
+            <div class="border rounded p-2 mb-1" th:classappend="${#fields.hasErrors('servicioIds')} ? 'border-danger'">
+                <div class="form-check form-check-inline" th:each="s : ${servicios}">
+                    <input class="form-check-input" type="checkbox" th:field="*{servicioIds}" th:value="${s.id}">
+                    <label class="form-check-label" th:for="${#ids.prev('servicioIds')}" th:text="${s.nombre}"></label>
+                </div>
+            </div>
+            <div class="text-danger small mb-3" th:errors="*{servicioIds}"></div>
+            <button class="btn btn-spa">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/terapeutas}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

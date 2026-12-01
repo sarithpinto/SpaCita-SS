@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Mi asistencia | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3">Mi asistencia</h1>
+    <div class="card p-4 mb-4" style="max-width: 640px">
+        <p class="mb-1 text-muted">Hora de entrada esperada: <strong th:text="${#temporals.format(horaEsperada, 'hh:mm a')}"></strong> (10 min de tolerancia)</p>
+        <div th:if="${hoyReg == null}">
+            <p>Hoy todavía no has registrado tu entrada.</p>
+            <form th:action="@{/mi-asistencia/entrada}" method="post">
+                <button class="btn btn-spa btn-lg"><i class="bi bi-box-arrow-in-right"></i> Marcar entrada</button>
+            </form>
+        </div>
+        <div th:if="${hoyReg != null}">
+            <p class="mb-2">Hoy: <span class="badge text-bg-secondary" th:text="${hoyReg.estado}"></span>
+                <span th:if="${hoyReg.horaEntrada != null}"> · entrada <strong th:text="${#temporals.format(hoyReg.horaEntrada, 'hh:mm a')}"></strong></span>
+                <span th:if="${hoyReg.horaSalida != null}"> · salida <strong th:text="${#temporals.format(hoyReg.horaSalida, 'hh:mm a')}"></strong></span>
+            </p>
+            <form th:action="@{/mi-asistencia/salida}" method="post" th:if="${hoyReg.horaEntrada != null and hoyReg.horaSalida == null}">
+                <button class="btn btn-outline-secondary btn-lg"><i class="bi bi-box-arrow-right"></i> Marcar salida</button>
+            </form>
+            <p class="text-success mb-0" th:if="${hoyReg.horaSalida != null}"><i class="bi bi-check-circle"></i> Jornada de hoy completa.</p>
+        </div>
+    </div>
+    <h2 class="h6 text-muted">Últimos registros</h2>
+    <div class="card" style="max-width: 760px">
+        <table class="table tabla mb-0">
+            <thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Estado</th><th>Observación</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${recientes}">
+                <td th:text="${#temporals.format(a.fecha, 'EEE dd/MM')}"></td>
+                <td th:text="${a.horaEntrada != null} ? ${#temporals.format(a.horaEntrada, 'HH:mm')} : '—'"></td>
+                <td th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida, 'HH:mm')} : '—'"></td>
+                <td th:text="${a.horasTrabajadas}"></td>
+                <td th:text="${a.estado}"></td>
+                <td th:text="${a.observacion}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

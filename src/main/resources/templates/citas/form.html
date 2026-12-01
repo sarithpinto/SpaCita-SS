@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Agendar cita | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-1">Agendar cita</h1>
+    <p class="text-muted small mb-3">El valor se calcula con la tarifa de la fecha (entre semana, fin de semana o festivo).
+        Tip: en <a th:href="@{/disponibilidad}">Disponibilidad</a> puedes ver las horas libres y agendar con un clic.</p>
+    <div class="card p-4" style="max-width: 760px">
+        <form th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+            <div class="mb-3" th:if="${!esCliente}">
+                <label class="form-label">Cliente</label>
+                <select class="form-select" th:field="*{clienteId}" th:errorclass="is-invalid">
+                    <option value="">Selecciona...</option>
+                    <option th:each="cl : ${clientes}" th:value="${cl.id}" th:text="${cl.nombres} + ' · ' + ${cl.documento}"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{clienteId}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label class="form-label">Servicio</label>
+                    <select class="form-select" th:field="*{servicioId}" th:errorclass="is-invalid">
+                        <option value="">Selecciona...</option>
+                        <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.nombre} + ' (' + ${s.duracionMin} + ' min)'"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{servicioId}"></div>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input class="form-control" type="date" th:field="*{fecha}" th:min="${hoy}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Terapeuta</label>
+                    <select class="form-select" th:field="*{terapeutaId}" th:errorclass="is-invalid">
+                        <option value="">Selecciona...</option>
+                        <option th:each="t : ${terapeutas}" th:value="${t.id}"
+                                th:text="${t.nombre} + ' (' + ${#temporals.format(t.horaInicio, 'HH:mm')} + '-' + ${#temporals.format(t.horaFin, 'HH:mm')} + ')'"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{terapeutaId}"></div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Hora</label>
+                    <input class="form-control" type="time" step="900" th:field="*{horaInicio}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                </div>
+                <div class="col-md-4 mb-3" th:if="${!esCliente}">
+                    <label class="form-label">Cabina</label>
+                    <select class="form-select" th:field="*{cabinaId}">
+                        <option value="">Asignar automáticamente</option>
+                        <option th:each="cb : ${cabinas}" th:value="${cb.id}" th:text="${cb.nombre} + ' (' + ${cb.tipo} + ')'"></option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-spa"><i class="bi bi-calendar-plus"></i> Agendar</button>
+            <a class="btn btn-outline-secondary" th:href="@{${volver}}">Cancelar</a>
+        </form>
+    </div>
+</section>
+</body>
+</html>

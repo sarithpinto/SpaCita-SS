@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Clientes | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Clientes</h1>
+        <a class="btn btn-spa" th:if="${@permisos.puedeEditar('CLIENTES')}" th:href="@{/clientes/nuevo}">
+            <i class="bi bi-plus-lg"></i> Nuevo cliente</a>
+    </div>
+    <form class="d-flex gap-2 mb-3" th:action="@{/clientes}" method="get" style="max-width: 420px">
+        <input class="form-control" name="q" th:value="${q}" placeholder="Buscar por nombre o documento">
+        <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+    </form>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr><th>Nombre</th><th>Documento</th><th>Celular</th><th>Correo</th><th>Nacimiento</th><th>Cuenta</th>
+                <th th:if="${@permisos.puedeEditar('CLIENTES')}"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${clientes}">
+                <td th:text="${c.nombres}"></td>
+                <td th:text="${c.documento}"></td>
+                <td th:text="${c.telefono}"></td>
+                <td th:text="${c.correo}"></td>
+                <td th:text="${c.fechaNacimiento != null} ? ${#temporals.format(c.fechaNacimiento, 'dd/MM/yyyy')} : '—'"></td>
+                <td><span class="badge" th:classappend="${c.usuario != null} ? 'text-bg-success' : 'text-bg-light'" th:text="${c.usuario != null} ? 'Con cuenta' : 'Solo registro'"></span></td>
+                <td class="text-end" th:if="${@permisos.puedeEditar('CLIENTES')}">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/clientes/editar/{id}(id=${c.id})}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+            <tr th:if="${clientes.isEmpty()}"><td colspan="7" class="text-center text-muted">Sin resultados</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/publico :: publico(~{::title}, ~{::section})}">
+<head><title>Registro | SpaCita</title></head>
+<body>
+<section>
+    <h2 class="h5 mb-3">Crear cuenta de cliente</h2>
+    <form th:action="@{/registro}" th:object="${form}" method="post" novalidate>
+        <div class="mb-2">
+            <label class="form-label">Nombres y apellidos</label>
+            <input class="form-control" th:field="*{nombres}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nombres}"></div>
+        </div>
+        <div class="row">
+            <div class="col-6 mb-2">
+                <label class="form-label">Documento</label>
+                <input class="form-control" th:field="*{documento}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{documento}"></div>
+            </div>
+            <div class="col-6 mb-2">
+                <label class="form-label">Celular</label>
+                <input class="form-control" th:field="*{telefono}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+            </div>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Correo</label>
+            <input class="form-control" type="email" th:field="*{correo}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{correo}"></div>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Contraseña (mínimo 8 caracteres)</label>
+            <input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{password}"></div>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" th:field="*{aceptaDatos}" th:errorclass="is-invalid">
+            <label class="form-check-label small" th:for="${#ids.prev('aceptaDatos')}">
+                Autorizo el tratamiento de mis datos personales según la Ley 1581 de 2012</label>
+            <div class="invalid-feedback" th:errors="*{aceptaDatos}"></div>
+        </div>
+        <button class="btn btn-spa w-100">Registrarme</button>
+    </form>
+    <div class="text-center mt-3 small"><a th:href="@{/login}">Ya tengo cuenta</a></div>
+</section>
+</body>
+</html>

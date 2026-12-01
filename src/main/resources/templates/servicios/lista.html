@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Servicios | SpaCita</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Servicios y tarifas</h1>
+        <a class="btn btn-spa" th:if="${@permisos.puedeEditar('SERVICIOS')}" th:href="@{/servicios/nuevo}">
+            <i class="bi bi-plus-lg"></i> Nuevo servicio</a>
+    </div>
+    <div class="card">
+        <table class="table tabla mb-0 align-middle">
+            <thead><tr>
+                <th>Servicio</th><th>Duración</th>
+                <th class="text-end" th:each="f : ${franjas}" th:text="${f.etiqueta}"></th>
+                <th>Estado</th>
+                <th class="text-end" th:if="${@permisos.puedeEditar('SERVICIOS')}">Acciones</th>
+            </tr></thead>
+            <tbody>
+            <tr th:each="s : ${servicios}">
+                <td><div class="d-flex gap-3 align-items-center">
+                    <div class="foto-servicio-mini" th:style="'background-image:url(' + ${@fotos.de(s.nombre)} + ')'"></div>
+                    <div><div class="fw-semibold" th:text="${s.nombre}"></div><small class="text-muted" th:text="${s.descripcion}"></small></div>
+                </div></td>
+                <td th:text="${s.duracionMin} + ' min'"></td>
+                <td class="text-end" th:each="f : ${franjas}" th:text="'$' + ${#numbers.formatDecimal(s.valorPara(f), 1, 'POINT', 0, 'COMMA')}"></td>
+                <td><span class="badge" th:classappend="${s.activo} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${s.activo} ? 'Activo' : 'Inactivo'"></span></td>
+                <td class="text-end text-nowrap" th:if="${@permisos.puedeEditar('SERVICIOS')}">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/servicios/editar/{id}(id=${s.id})}"><i class="bi bi-pencil"></i></a>
+                    <form class="d-inline" th:action="@{/servicios/{id}/estado(id=${s.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-secondary" th:text="${s.activo} ? 'Desactivar' : 'Activar'"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

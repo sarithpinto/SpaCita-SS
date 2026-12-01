@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Disponibilidad | SpaCita</title></head>
+<body>
+<section>
+    <h1 class="h4 mb-3">Consultar disponibilidad</h1>
+    <form class="card p-3 mb-4" th:action="@{/disponibilidad}" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Servicio</label>
+                <select class="form-select" name="servicioId" required>
+                    <option value="">Selecciona...</option>
+                    <option th:each="s : ${servicios}" th:value="${s.id}" th:selected="${s.id == servicioId}"
+                            th:text="${s.nombre} + ' (' + ${s.duracionMin} + ' min)'"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha</label>
+                <input class="form-control" type="date" name="fecha" th:value="${fecha}" th:min="${hoy}" required>
+            </div>
+            <div class="col-md-3"><button class="btn btn-spa w-100"><i class="bi bi-search"></i> Consultar</button></div>
+        </div>
+    </form>
+
+    <div th:if="${r != null}">
+        <div class="card p-3 mb-3">
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+                <div class="foto-servicio-mini" th:style="'background-image:url(' + ${@fotos.de(r.servicio().nombre)} + ')'"></div>
+                <div><small class="text-muted d-block">Servicio</small><strong th:text="${r.servicio().nombre}"></strong></div>
+                <div><small class="text-muted d-block">Fecha</small><strong th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy')}"></strong></div>
+                <div><small class="text-muted d-block">Franja</small><strong th:text="${r.franja().etiqueta}"></strong>
+                    <small th:if="${r.festivo() != null}" th:text="'(' + ${r.festivo()} + ')'"></small></div>
+                <div><small class="text-muted d-block">Valor</small><strong th:text="'$' + ${#numbers.formatDecimal(r.valor(), 1, 'POINT', 0, 'COMMA')}"></strong></div>
+                <div><small class="text-muted d-block">Cabinas disponibles</small>
+                    <span class="hora-chip" th:each="c : ${r.cabinas()}" th:text="${c.nombre}"></span></div>
+            </div>
+        </div>
+        <div class="alert alert-warning" th:if="${r.terapeutas().isEmpty()}">
+            No hay terapeutas habilitadas y presentes para este servicio en esa fecha.</div>
+        <div class="card mb-2 p-3" th:each="td : ${r.terapeutas()}">
+            <div class="fw-semibold" th:text="${td.terapeuta().nombre}"></div>
+            <small class="text-muted d-block mb-2" th:text="'Horario ' + ${#temporals.format(td.terapeuta().horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(td.terapeuta().horaFin, 'HH:mm')}"></small>
+            <div th:with="agendaStaff=${@permisos.puedeEditar('CITAS')}, esCliente=${@permisos.rolActual() == 'CLIENTE'}">
+                <th:block th:each="h : ${td.horas()}">
+                    <a class="hora-chip" th:if="${agendaStaff}" title="Agendar a esta hora"
+                       th:href="@{/citas/nuevo(servicioId=${r.servicio().id}, fecha=${r.fecha()}, terapeutaId=${td.terapeuta().id}, hora=${#temporals.format(h, 'HH:mm')})}"
+                       th:text="${#temporals.format(h, 'hh:mm a')}"></a>
+                    <a class="hora-chip" th:if="${esCliente}" title="Agendar a esta hora"
+                       th:href="@{/mis-citas/nueva(servicioId=${r.servicio().id}, fecha=${r.fecha()}, terapeutaId=${td.terapeuta().id}, hora=${#temporals.format(h, 'HH:mm')})}"
+                       th:text="${#temporals.format(h, 'hh:mm a')}"></a>
+                    <span class="hora-chip" th:if="${!agendaStaff and !esCliente}" th:text="${#temporals.format(h, 'hh:mm a')}"></span>
+                </th:block>
+                <small class="text-muted" th:if="${td.horas().isEmpty()}">Sin horas libres ese día</small>
+            </div>
+        </div>
+        <p class="small text-muted mt-2">Las horas ya ocupadas por otras citas no aparecen. Haz clic en una hora para agendar.</p>
+    </div>
+</section>
+</body>
+</html>
