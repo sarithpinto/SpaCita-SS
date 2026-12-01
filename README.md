@@ -1,90 +1,318 @@
-# SpaCita — versión final (Sprint 3)
+# 🌿 SpaCita — Sistema Integral de Gestión de Spas
 
-Sistema web para la gestión de un spa: acceso por rol (10 roles), catálogo con tarifas por franja, terapeutas, cabinas, clientes, asistencias del personal y, en el Sprint 3, **agenda de citas, valoración del cliente, caja, devoluciones autorizadas por la Gerencia, trazabilidad, auditoría y reportes**.
+<div align="center">
 
-Java 21 · Spring Boot 3.5 · Spring Security · Spring Data JPA · Thymeleaf · Bootstrap · **PostgreSQL en Neon** · Flyway
+**Organizando el bienestar, una cita a la vez.**
 
-## Qué trae el Sprint 3
+Sistema web para la administración integral de un spa, que centraliza la gestión de clientes, servicios, terapeutas, cabinas, citas, pagos y procesos administrativos.
 
-| Lo que pide el sprint | Cómo quedó en SpaCita | Dónde |
-|---|---|---|
-| Análisis pericial y digital | **Valoración del cliente** antes del servicio: tipo de piel, alergias, contraindicaciones, presión y resultado apto/no apto, con alerta de antecedentes de visitas anteriores; al terminar, **nota de la sesión** (productos y recomendaciones). **Reportes e indicadores** con ingresos, servicios, terapeutas y puntualidad | `/atencion`, `/reportes` |
-| Auditoría | **Panel de auditoría** con 6 controles automáticos (AUD-01 a AUD-06), accesos denegados, inicios fallidos y **trazabilidad completa** de cada cita (historial que no se puede editar ni borrar) | `/auditoria`, `/citas/{id}` |
-| Entrega autorizada por el Fiscal | **Devoluciones autorizadas por la Gerencia**: Caja solicita, solo la Gerencia autoriza (nunca quien solicitó) y Caja entrega únicamente lo autorizado | `/devoluciones` |
-| Versión final | Agenda de citas completa, caja, disponibilidad que descuenta citas, pruebas automáticas, especificación v3 y versión 1.0.0 | todo el proyecto |
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen?logo=springboot)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-Security-green?logo=springsecurity)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-blue?logo=postgresql)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-Template-green?logo=thymeleaf)
+![Maven](https://img.shields.io/badge/Maven-Build-red?logo=apachemaven)
 
-### Diseño con fotos
+</div>
 
-- **Página principal:** portada con fotos que cambian solas (carrusel con efecto de acercamiento), frase que va rotando, tarjetas de servicios con foto, galería "Conoce el spa", fondo con foto en "Por qué SpaCita" y bloques que aparecen al bajar.
-- **Inicio de sesión y registro:** panel con fotos que se alternan a la izquierda.
-- **Dentro de la app:** saludo con foto y fecha en el inicio, foto de cada servicio en Servicios, Disponibilidad y Mis citas.
+---
 
-Las fotos son de [Pexels](https://www.pexels.com) (uso libre) y se cargan desde internet, igual que Bootstrap. Las direcciones están en `config/Fotos.java`; si alguna no carga se ve un fondo verde. Para usar fotos propias, ponlas en `src/main/resources/static/img/` y cambia las direcciones en esa clase.
+## 📖 Descripción del proyecto
 
-### Flujo de una cita
+**SpaCita** es una aplicación web desarrollada para facilitar la administración y gestión de un centro de spa.
 
+Su objetivo es centralizar las operaciones del establecimiento en una sola plataforma, permitiendo organizar las citas, administrar los servicios, gestionar clientes y terapeutas, controlar los pagos y realizar seguimiento de las actividades del negocio.
+
+El sistema cuenta con un modelo de acceso basado en roles, donde cada usuario dispone de funcionalidades y permisos de acuerdo con sus responsabilidades.
+
+Esta versión corresponde a la **versión final 1.0.0 — Sprint 3**, que incorpora los módulos de agenda, valoración del cliente, caja, devoluciones, trazabilidad, auditoría y reportes.
+
+## ✨ Características principales
+
+| Módulo | Funcionalidades |
+|---|---|
+| 👥 Usuarios y roles | Acceso diferenciado para 10 roles del sistema. |
+| 💆 Servicios | Catálogo de servicios y tarifas según franja horaria. |
+| 📅 Agenda de citas | Programación, disponibilidad, llegada y cancelación de citas. |
+| 🧑 Clientes | Registro y administración de información de clientes. |
+| 🩺 Valoración | Registro de alergias, contraindicaciones, tipo de piel y resultado de aptitud. |
+| 🧖 Terapeutas | Administración del personal y consulta de sus agendas. |
+| 🏢 Cabinas | Registro y control del estado de las cabinas. |
+| 💳 Caja y pagos | Cobro de servicios atendidos y registro de pagos. |
+| ↩️ Devoluciones | Solicitud, autorización de Gerencia y entrega por Caja. |
+| 📊 Reportes | Indicadores de ingresos, servicios, terapeutas y puntualidad. |
+| 🔎 Auditoría | Controles automáticos, accesos denegados y trazabilidad de citas. |
+| 🕒 Asistencias | Registro y seguimiento de la asistencia del personal. |
+
+## 👤 Roles del sistema
+
+SpaCita implementa 10 roles con permisos diferenciados:
+
+| Rol | Responsabilidad principal |
+|---|---|
+| Administrador | Administración general del sistema. |
+| Gerente | Supervisión y autorización de devoluciones. |
+| Recepcionista | Registro de clientes y gestión de citas. |
+| Cajero | Cobros y gestión de devoluciones. |
+| Coordinador de terapeutas | Administración y seguimiento de terapeutas. |
+| Talento humano | Registro y corrección de asistencias. |
+| Mantenimiento | Registro y control de cabinas. |
+| Terapeuta | Valoración del cliente y atención del servicio. |
+| Auditor | Consulta de auditoría, trazabilidad e informes. |
+| Cliente | Consulta de servicios y gestión de sus propias citas. |
+
+## 📅 Flujo de atención de una cita
+
+El sistema implementa un flujo de atención que permite controlar cada etapa del servicio:
+
+```text
+PROGRAMADA
+    |
+    v
+  EN_SPA
+    |
+    v
+EN_ATENCION
+    |
+    v
+  ATENDIDA
+    |
+    v
+   PAGADA
 ```
-PROGRAMADA ──(recepción: llegada)──► EN_SPA ──(terapeuta: valoración)──► EN_ATENCION ──(terapeuta: terminar)──► ATENDIDA ──(caja: cobro)──► PAGADA
-     │                                  │                                     └──► NO_APTA (no se cobra, libera la hora)                    │
-     └──────────── CANCELADA ◄──────────┘                                                                                                   ▼
-                                                                       (caja solicita → gerencia autoriza → caja entrega)  ──►  REEMBOLSADA
+
+También contempla situaciones especiales:
+
+- **CANCELADA:** cuando una cita es cancelada.
+- **NO_APTA:** cuando la valoración determina que el cliente no puede recibir el servicio.
+- **REEMBOLSADA:** cuando se completa el proceso de devolución autorizado.
+
+El proceso de devolución sigue un control de responsabilidades:
+
+1. Caja solicita la devolución.
+2. Gerencia autoriza o rechaza la solicitud.
+3. Caja entrega el dinero únicamente cuando existe autorización.
+
+Cada cambio de estado queda registrado en el historial de la cita, incluyendo quién realizó la operación y cuándo ocurrió.
+
+## 🖥️ Diseño e interfaz
+
+SpaCita cuenta con una interfaz web que incorpora elementos visuales para mejorar la experiencia de navegación.
+
+Entre sus elementos se encuentran:
+
+- Página principal con carrusel de fotografías.
+- Tarjetas visuales para los servicios.
+- Galería de imágenes del spa.
+- Pantallas de inicio de sesión y registro.
+- Paneles de trabajo según el rol del usuario.
+- Imágenes asociadas a servicios y secciones de la aplicación.
+
+Las fotografías utilizadas provienen de Pexels y se cargan desde internet.
+
+## 📸 Capturas de pantalla
+
+A continuación se presentarán algunas de las principales interfaces del sistema.
+
+> **Nota:** Agregar aquí capturas reales de SpaCita.
+
+### Página principal
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/765351d0-e6a7-400e-baf6-405652e636d9" />
+
+### Inicio de sesión
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/64e68cb6-86fb-4a56-855d-3fb8a0165a08" />
+
+### Panel administrativo
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/162007ad-cbf6-4d5d-92b2-22d64677717c" />
+
+### Agenda de citas
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/63300671-7f92-47d3-b6a4-55753b255312" />
+
+### Servicios y disponibilidad
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/e3068f28-3702-4ccd-be2e-337e9236c59d" />
+
+### Caja y devoluciones
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/de1fb877-d566-4177-a5f7-e7d002b85654" />
+
+### Auditoría y reportes
+
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/4ac9d539-afa5-4089-9db9-b9e0dea83ba5" />
+
+## 🛠️ Tecnologías utilizadas
+
+| Tecnología | Uso dentro del proyecto |
+|---|---|
+| Java 21 | Lenguaje principal de programación. |
+| Spring Boot 3.5 | Framework para el desarrollo de la aplicación. |
+| Spring Security | Autenticación y autorización por roles. |
+| Spring Data JPA | Persistencia y acceso a datos. |
+| Thymeleaf | Motor de plantillas para las vistas web. |
+| Bootstrap | Diseño y estilos de la interfaz. |
+| PostgreSQL | Sistema gestor de base de datos. |
+| Neon | Alojamiento de PostgreSQL en la nube. |
+| Flyway | Gestión de migraciones de base de datos. |
+| Maven | Administración de dependencias y construcción del proyecto. |
+
+## 🏗️ Arquitectura del sistema
+
+SpaCita utiliza una arquitectura cliente-servidor implementada en una única aplicación Spring Boot.
+
+**Funcionamiento general:**
+
+1. El usuario interactúa desde el navegador.
+2. El servidor recibe y procesa las solicitudes.
+3. Spring Security verifica los permisos del usuario.
+4. Los controladores gestionan las operaciones del sistema.
+5. Spring Data JPA permite interactuar con la base de datos.
+6. Thymeleaf genera las vistas HTML que recibe el navegador.
+
+**Características de la arquitectura:**
+
+- Una sola aplicación Spring Boot.
+- Arquitectura cliente-servidor.
+- Vistas renderizadas mediante Thymeleaf.
+- Persistencia mediante PostgreSQL.
+- Migraciones administradas con Flyway.
+- Sin microservicios ni API REST.
+- Sin capa `service`, de acuerdo con las restricciones del proyecto académico.
+
+## 🗄️ Base de datos
+
+El proyecto utiliza **PostgreSQL alojado en Neon**.
+
+Flyway administra las migraciones de la base de datos mediante scripts ubicados en:
+
+```text
+src/main/resources/db/migration/
 ```
 
-Cada flecha queda en el **historial de la cita** (quién, cuándo, de qué estado a cuál) y en la **bitácora**.
+La migración `V2__sprint3_citas_auditoria.sql` incorpora las estructuras relacionadas con:
 
-### Base de datos
+- Citas.
+- Historial de citas.
+- Valoraciones.
+- Pagos.
+- Devoluciones.
 
-El script nuevo `src/main/resources/db/migration/V2__sprint3_citas_auditoria.sql` agrega las tablas `citas`, `cita_historial` (con trigger que impide editarla o borrarla), `valoraciones`, `pagos` y `devoluciones` (con restricciones que impiden que quien solicita autorice y que se entregue dinero sin autorización). **No borra nada**: en tu base de Neon solo agrega lo nuevo la primera vez que arranques la app.
+El historial de citas cuenta con restricciones que impiden modificar o eliminar sus registros, garantizando la trazabilidad de las operaciones.
 
-`config/DatosSprint3.java` carga citas de prueba alrededor de la fecha en que arranques (semana anterior, hoy y próximos días), con valoraciones, pagos, una devolución entregada, otra pendiente de autorización y dos casos que la auditoría detecta como hallazgo.
+Hibernate utiliza el modo `validate` para comprobar que las entidades coincidan con la estructura existente de la base de datos.
 
-## Arquitectura y restricciones del curso
+## 🚀 Instalación y ejecución
 
-- **Cliente-servidor:** una sola aplicación Spring Boot. El navegador pide páginas y el servidor responde con HTML (Thymeleaf).
-- **Sin microservicios y sin API REST:** solo `@Controller` que devuelven vistas.
-- **Base de datos:** PostgreSQL en Neon. Sin H2 y sin MongoDB. Tablas con Flyway; Hibernate solo valida (`ddl-auto=validate`).
-- **Sin capa `service`:** los controladores usan directamente los repositorios JPA.
-- **Configuración** en `application.properties` y credenciales en `.env`.
+### Requisitos previos
 
-## Cómo correrlo
+Para ejecutar el proyecto se necesita:
 
-1. Revisa que en la carpeta del proyecto esté el archivo **`.env`** con los datos de Neon (ejemplo en `.env.example`).
-2. **Opción rápida:** doble clic en `INICIAR_SPACITA.bat` y abre http://localhost:8081 .
-3. **Desde Spring Tools (STS):** File → Import → Maven → Existing Maven Projects → carpeta `spacita` → clic derecho → Maven → Update Project → Run As → Spring Boot App → http://localhost:8081
+- Java 21.
+- Maven.
+- Una base de datos PostgreSQL.
+- Conexión a internet para acceder a Neon y descargar dependencias.
 
-**Volver a los datos iniciales:** en el SQL Editor de Neon ejecuta `drop schema public cascade; create schema public;` y vuelve a arrancar la app.
+### 1. Clonar el repositorio
 
-## Usuarios de prueba (contraseña de todos: `Spa2026*`)
+```bash
+git clone https://github.com/sarithpinto/SpaCita-SS.git
+```
 
-| Rol | Correo | Qué hace en la versión final |
-|---|---|---|
-| Administrador | admin@spacita.com | Todo: usuarios, catálogo, agenda, atención (consulta), caja (consulta), reportes, auditoría, bitácora |
-| Gerente | gerente@spacita.com | Consulta agenda, caja y asistencias; **autoriza o rechaza devoluciones**; reportes |
-| Recepcionista | recepcion@spacita.com | Registra clientes; **agenda, registra llegada y cancela citas** |
-| Cajero | caja@spacita.com | **Cobra citas atendidas; solicita y entrega devoluciones** |
-| Coordinador de terapeutas | coordinacion@spacita.com | Registra terapeutas; consulta agenda y atención de cada terapeuta |
-| Talento humano | rrhh@spacita.com | Registra y corrige asistencias |
-| Mantenimiento | mantenimiento@spacita.com | Registra cabinas y su estado |
-| Terapeuta | terapeuta@spacita.com | **Su agenda del día: valoración del cliente y cierre del servicio** |
-| Auditor | auditor@spacita.com | Solo consulta: **auditoría, trazabilidad**, caja, devoluciones, reportes, bitácora |
-| Cliente | cliente@spacita.com | **Agenda y cancela sus citas**; perfil; catálogo; disponibilidad |
+### 2. Configurar la base de datos
 
-Otras terapeutas: sofia.rojas@, camila.duarte@ y natalia.rincon@spacita.com (misma contraseña).
+Crear un archivo `.env` en la carpeta principal del proyecto con las siguientes variables:
 
-## Demo sugerida (5 minutos)
+```properties
+DB_URL=jdbc:postgresql://TU_HOST/TU_BASE?sslmode=require
+DB_USER=TU_USUARIO
+DB_PASSWORD=TU_PASSWORD
+```
 
-1. **Recepción** → Disponibilidad → elige servicio y fecha → clic en una hora → agenda la cita.
-2. Recepción → Agenda → abre la cita de hoy → **Registrar llegada**.
-3. **Terapeuta** → Atención → **Valorar** (apto / no apto) → **Terminar servicio** con recomendaciones.
-4. **Caja** → Caja y pagos → **Cobrar**. Luego Devoluciones → **Solicitar devolución**.
-5. **Gerente** → Devoluciones → **Autorizar**. Caja → **Entregar**.
-6. **Auditor** → Auditoría: controles, hallazgos y trazabilidad de la cita.
-7. **Gerente** → Reportes e indicadores.
+Reemplazar los valores de ejemplo por las credenciales correspondientes a la base de datos.
 
-## Pruebas
+**Importante:** El archivo `.env` contiene información privada y no debe publicarse en GitHub.
 
-En STS: clic derecho en `src/test/java` → Run As → JUnit Test. Cada prueba se deshace al terminar.
+### 3. Ejecutar la aplicación
 
-- `Sprint1Test`: inicio de sesión de los 10 roles, menú y 403 por rol, bitácora, catálogo, clientes, asistencias, disponibilidad, autorregistro.
-- `Sprint3Test`: tarifa al agendar, cruces de horario, terapeuta no habilitada o fuera de horario, disponibilidad que descuenta citas, flujo completo (llegada → valoración → atención → pago → devolución autorizada), cliente no apto, cobro indebido, cancelación del cliente (propia, ajena y con menos de 2 horas), historial inalterable, permisos de reportes y auditoría.
-- `RestriccionesTest`: sin API REST, cliente-servidor, una sola aplicación, PostgreSQL sin H2 ni MongoDB y sin capa `service`.
+Desde una terminal ubicada en la carpeta del proyecto:
+
+```bash
+mvn spring-boot:run
+```
+
+También es posible ejecutar el archivo `INICIAR_SPACITA.bat` o iniciar la aplicación desde Spring Tools Suite (STS).
+
+### 4. Acceder al sistema
+
+Una vez iniciada la aplicación, abrir el navegador en:
+
+http://localhost:8081
+
+## 🧪 Pruebas del sistema
+
+El proyecto incluye pruebas automatizadas para verificar el funcionamiento de sus principales módulos y reglas de negocio.
+
+### Sprint1Test
+
+Comprueba aspectos como:
+
+- Inicio de sesión de los 10 roles.
+- Menús y permisos.
+- Restricciones de acceso.
+- Bitácora.
+- Catálogo de servicios.
+- Clientes.
+- Asistencias.
+- Disponibilidad.
+
+### Sprint3Test
+
+Comprueba:
+
+- Tarifas al agendar citas.
+- Cruces de horarios.
+- Disponibilidad de terapeutas.
+- Flujo completo de atención.
+- Valoración de clientes.
+- Pagos y devoluciones.
+- Cancelaciones.
+- Historial inalterable.
+- Permisos de reportes y auditoría.
+
+### RestriccionesTest
+
+Verifica el cumplimiento de las restricciones de arquitectura establecidas para el proyecto académico.
+
+## 🎬 Demostración del sistema
+
+Se propone el siguiente recorrido para mostrar las funcionalidades principales de SpaCita:
+
+1. **Recepción:** consultar disponibilidad y agendar una cita.
+2. **Recepción:** registrar la llegada del cliente.
+3. **Terapeuta:** realizar la valoración y finalizar el servicio.
+4. **Caja:** cobrar el servicio y solicitar una devolución.
+5. **Gerencia:** autorizar o rechazar la devolución.
+6. **Caja:** realizar la entrega autorizada.
+7. **Auditor:** consultar los controles y la trazabilidad.
+8. **Gerencia:** consultar informes e indicadores.
+
+## 👩‍💻 Autora
+
+**Sarith Pinto**
+
+Proyecto académico desarrollado con Java, Spring Boot y PostgreSQL.
+
+---
+
+<div align="center">
+
+### 🌿 SpaCita
+
+**Organizando el bienestar, una cita a la vez.**
+
+*Versión 1.0.0 — Sprint 3*
+
+</div>
